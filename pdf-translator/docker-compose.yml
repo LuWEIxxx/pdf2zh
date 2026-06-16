@@ -1,0 +1,17 @@
+services:
+  pdf-translator:
+    build: .
+    image: pdf-translator:latest
+    container_name: pdf-translator
+    ports:
+      - "8890:8890"
+    volumes:
+      # 翻译输出目录（宿主机可访问）
+      - ./translated:/app/translated
+      # 上传文件目录
+      - ./uploads:/app/uploads
+      # 配置文件（如需修改 API Key）
+      - ./config.toml:/app/config.toml
+    environment:
+      - HF_ENDPOINT=https://hf-mirror.com
+    restart: unless-stopped

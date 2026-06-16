@@ -1,0 +1,75 @@
+# ============================================================
+# PDF 翻译配置文件 (pdf2zh_next 引擎)
+# ============================================================
+# 默认使用硅基流动免费 API（无需配置即可使用）
+# 如需更好翻译效果，取消下方注释并填入对应 API Key
+# ============================================================
+
+# ---------- 🆓 默认：硅基流动免费版（无需 API Key，开箱即用）----------
+# 此服务无需任何配置，直接运行即可翻译
+# 基于 GLM4-9B 模型，适合日常快速翻译
+
+# ---------- 推荐：DeepSeek（翻译效果好，有缓存命中机制）----------
+# [deepseek_detail]
+# translate_engine_type = "LLM"
+# support_llm = "deepseek"
+# deepseek_api_key = "sk-你的DeepSeek_API_Key"
+# deepseek_model = "deepseek-chat"
+
+# ---------- OpenAI ----------
+# [openai_detail]
+# translate_engine_type = "LLM"
+# support_llm = "openai"
+# openai_api_key = "sk-你的OpenAI_API_Key"
+# openai_model = "gpt-4o"
+# openai_base_url = "https://api.openai.com/v1"
+
+# ---------- OpenAI 兼容接口（如国内中转、Ollama 等）----------
+# [openaicompatible_detail]
+# translate_engine_type = "LLM"
+# support_llm = "openaicompatible"
+# openai_compatible_api_key = "你的API_Key"
+# openai_compatible_model = "你的模型名"
+# openai_compatible_base_url = "https://你的API地址/v1"
+
+# ---------- 智谱 AI ----------
+# [zhipu_detail]
+# translate_engine_type = "LLM"
+# support_llm = "zhipu"
+# zhipu_api_key = "你的智谱API_Key"
+# zhipu_model = "glm-4-flash"
+
+# ---------- Gemini ----------
+# [gemini_detail]
+# translate_engine_type = "LLM"
+# support_llm = "gemini"
+# gemini_api_key = "你的Gemini_API_Key"
+# gemini_model = "gemini-2.0-flash"
+
+# ---------- SiliconFlow ----------
+# [siliconflow_detail]
+# translate_engine_type = "LLM"
+# support_llm = "siliconflow"
+# siliconflow_api_key = "你的SiliconFlow_API_Key"
+# siliconflow_model = "Qwen/Qwen2.5-7B-Instruct"
+# siliconflow_base_url = "https://api.siliconflow.cn/v1"
+
+# ---------- 阿里云 DashScope ----------
+# [aliyundashscope_detail]
+# translate_engine_type = "LLM"
+# support_llm = "aliyundashscope"
+# aliyun_dashscope_api_key = "你的阿里云API_Key"
+# aliyun_dashscope_model = "qwen-max"
+
+# ---------- Ollama（本地部署）----------
+# [ollama_detail]
+# translate_engine_type = "LLM"
+# support_llm = "ollama"
+# ollama_host = "http://localhost:11434"
+# ollama_model = "qwen2.5:7b"
+
+# ---------- DeepL ----------
+# [deepl_detail]
+# translate_engine_type = "Deepl"
+# support_llm = ""
+# deepl_auth_key = "你的DeepL_API_Key"

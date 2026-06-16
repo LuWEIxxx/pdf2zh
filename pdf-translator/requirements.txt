@@ -1,0 +1,3 @@
+pdf2zh-next>=2.9.0
+flask>=3.0
+tomli-w>=1.0

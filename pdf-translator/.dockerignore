@@ -1,0 +1,9 @@
+.venv
+__pycache__
+*.pyc
+translated/*
+uploads/*
+!translated/.gitkeep
+!uploads/.gitkeep
+.git
+*.log
