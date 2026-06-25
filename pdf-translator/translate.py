@@ -265,6 +265,7 @@ h1{text-align:center;font-size:1.8rem;background:linear-gradient(90deg,#64b5f6,#
 .sp{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .h{display:none!important}
+.file-input{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 </style>
 </head>
 <body>
@@ -274,8 +275,8 @@ h1{text-align:center;font-size:1.8rem;background:linear-gradient(90deg,#64b5f6,#
 
 <div class="card">
 <div class="ct">上传 PDF</div>
-<div class="dz" id="dz"><i>+</i><p>拖拽 PDF 到这里或点击选择</p></div>
-<input type="file" id="fi" accept=".pdf" class="h">
+<label class="dz" id="dz" for="fi"><i>+</i><p>拖拽 PDF 到这里或点击选择</p></label>
+<input type="file" id="fi" accept=".pdf,application/pdf" class="file-input">
 <div class="fi" id="finfo"><span>+</span><span class="n" id="fname"></span><span class="z" id="fsize"></span></div>
 </div>
 
@@ -316,13 +317,18 @@ const go=document.getElementById('go'),pc=document.getElementById('pc'),pb=docum
 const ps=document.getElementById('ps'),err=document.getElementById('err'),res=document.getElementById('res'),rf=document.getElementById('rf');
 let file=null,tid=null;
 
-dz.onclick=()=>fi.click();
-dz.ondragover=e=>{e.preventDefault();dz.classList.add('drag')};
+['dragenter','dragover','dragleave','drop'].forEach(name=>{
+document.addEventListener(name,e=>{e.preventDefault();e.stopPropagation()});
+});
+dz.ondragover=()=>dz.classList.add('drag');
 dz.ondragleave=()=>dz.classList.remove('drag');
-dz.ondrop=e=>{e.preventDefault();dz.classList.remove('drag');setFile(e.dataTransfer.files[0])};
+dz.ondrop=e=>{dz.classList.remove('drag');setFile(e.dataTransfer.files[0])};
 fi.onchange=()=>setFile(fi.files[0]);
 
-function setFile(f){if(!f||!f.name.endsWith('.pdf'))return;file=f;fname.textContent=f.name;fsize.textContent=(f.size/1e6).toFixed(1)+' MB';finfo.classList.add('s');go.disabled=false;resetUI()}
+function setFile(f){
+if(!f||!f.name.toLowerCase().endsWith('.pdf')){showErr('请选择 PDF 文件');return}
+file=f;fname.textContent=f.name;fsize.textContent=(f.size/1e6).toFixed(1)+' MB';finfo.classList.add('s');go.disabled=false;resetUI()
+}
 function resetUI(){pc.classList.remove('s');err.classList.remove('s');res.classList.remove('s');pb.style.width='0%';ps.textContent=''}
 
 go.onclick=async()=>{
@@ -347,9 +353,10 @@ else if(d.t==='e'){es.close();showErr(d.m);go.disabled=false;go.innerHTML='+ 开
 es.onerror=()=>es.close();
 }
 
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function showResult(files){
 res.classList.add('s');
-rf.innerHTML=files.map(f=>`<div class="ri"><span>+</span><span class="dn">${f.n}</span><span class="ds">${f.s}</span><a href="/d/${tid}/${f.n}" download>下载</a><a href="/v/${tid}/${f.n}" target="_blank">打开</a></div>`).join('')+
+rf.innerHTML=files.map(f=>`<div class="ri"><span>+</span><span class="dn">${esc(f.n)}</span><span class="ds">${esc(f.s)}</span><a href="/d/${tid}/${encodeURIComponent(f.n)}" download>下载</a><a href="/v/${tid}/${encodeURIComponent(f.n)}" target="_blank">打开</a></div>`).join('')+
 `<div style="margin-top:12px"><a href="/o/${tid}" class="btn" style="display:inline-flex;width:auto;padding:10px 20px;font-size:.9rem">打开文件夹</a></div>`
 }
 function showErr(m){err.textContent='+ '+m;err.classList.add('s')}
@@ -373,6 +380,7 @@ loadCfg();
 
 def start_web_server(port=8890):
     from flask import Flask, request, jsonify, Response, send_file
+    from werkzeug.utils import secure_filename
 
     app = Flask(__name__)
     DEFAULT_OUTPUT.mkdir(exist_ok=True)
@@ -386,13 +394,14 @@ def start_web_server(port=8890):
     @app.route('/t', methods=['POST'])
     def api_translate():
         f = request.files.get('f')
-        if not f or not f.filename.endswith('.pdf'):
-            return jsonify({"e": "请上传 PDF"}), 400
+        filename = secure_filename(f.filename or "") if f else ""
+        if not filename or not filename.lower().endswith('.pdf'):
+            return jsonify({"e": "请上传 PDF 文件"}), 400
 
         task_id = str(uuid.uuid4())[:8]
         task_dir = DEFAULT_OUTPUT / task_id
         task_dir.mkdir(parents=True, exist_ok=True)
-        pdf_path = task_dir / f.filename
+        pdf_path = task_dir / filename
         f.save(str(pdf_path))
 
         service = request.form.get('s', 'bing')
@@ -405,7 +414,7 @@ def start_web_server(port=8890):
         def do_translate():
             try:
                 q.put({"t": "p", "p": 5, "s": "[0s] 启动翻译引擎..."})
-                print(f"\n📄 开始翻译: {f.filename} ({service})")
+                print(f"\n📄 开始翻译: {filename} ({service})")
                 def cb(info):
                     elapsed = info["elapsed"]
                     # 终端显示
